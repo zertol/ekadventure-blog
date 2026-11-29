@@ -17,8 +17,8 @@ export const Product: React.FC<ProductProps> = ({
   const tShop = useTranslations("Shop");
 
   return (
-    <article className="relative group rounded-lg hover:cursor-pointer transition-shadow duration-300 flex flex-col">
-      <div className="absolute -inset-3 rounded-lg bg-background-green-accent/20 opacity-40 transition-opacity duration-300 group-hover:opacity-100 -z-10" />
+    <article className="relative group rounded-lg hover:cursor-pointer transition-all duration-300 flex flex-col p-3 bg-background-green-accent/8 hover:bg-background-green-accent/20">
+      {/* <div className="absolute -inset-3 rounded-lg bg-background-green-accent/20 opacity-40 transition-opacity duration-300 group-hover:opacity-100 -z-10" /> */}
 
       <div className={`aspect-video h-full md:h-[185px] ${isRelated ? "md:h-[115px] lg:h-[125px] xl:h-[150px]" : "lg:h-[150px] xl:h-[220px]"} w-full`}>
         <Link href={`/products/${product.id}` as any}>

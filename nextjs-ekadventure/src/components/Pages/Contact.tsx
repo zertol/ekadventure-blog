@@ -59,14 +59,14 @@ const Contact: React.FC<{ page: PageType | null }> = ({ page }) => {
   };
 
   return (
-    <div className="contact-page mb-c-60 mt-28 w-full">
+    <div className="mb-c-60 mt-28 w-full">
         <h1 className="text-[48px] font-bold font-ps text-center mb-12">
           {tContact("contactTitle")}
         </h1>
 
         <div className="flex flex-col lg:flex-row gap-8 min-h-[700px]">
           <div className="lg:flex-1 flex flex-col">
-            <div className="flex-center-col text-center p-4 mb-4">
+            <div className="flex-center-col text-center mb-4">
               <div className="mb-4">
                 <p className="text-16">{tContact("contactDescriptionFirstPart")}</p>
                 <p className="text-16">{tContact("contactDescriptionSecondPart")}</p>

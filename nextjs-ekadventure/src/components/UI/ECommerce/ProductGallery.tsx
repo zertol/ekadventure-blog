@@ -76,7 +76,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
           </div>
         )}
       </div>
-      <div className="container px-c-25 xl:px-0 xl:max-w-[1140px] mx-auto mb-c-30">
+      <div className=" mb-c-30">
         <section className="mb-c-90">
           <div className="bg-background-green-accent rounded-md shadow-lg grid grid-cols-1 md:grid-cols-[auto_auto_auto] items-start">
             {/* ── Left thumbnail strip (hidden on mobile) ── */}
@@ -159,7 +159,7 @@ const ProductGallery: React.FC<ProductGalleryProps> = ({
           </div>
         </section>
         {similarProducts && similarProducts.data.length > 0 && (
-          <section className="px-5 md:px-0">
+          <section>
             <h2 className="mb-6 text-center md:text-left">{tShop("relatedProductsTitle")}</h2>
             <ProductsList products={similarProducts} isRelated={true} />
           </section>

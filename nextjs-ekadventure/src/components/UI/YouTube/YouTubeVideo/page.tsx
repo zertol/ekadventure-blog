@@ -10,9 +10,9 @@ const YouTubeVideo: React.FC<ItemSnippet> = (ytPlaylistItem) => {
   type LinkProps = ComponentProps<typeof Link>;
 
   return (
-    <article className="relative group rounded-lg hover:cursor-pointer transition-shadow duration-300 flex flex-col flex-1">
+    <article className="relative group rounded-lg hover:cursor-pointer transition-all duration-300 flex flex-col p-3 bg-background-green-accent/8 hover:bg-background-green-accent/20">
       <Link href={`/videos/${ytPlaylistItem.resourceId.videoId}` as LinkProps["href"]}>
-        <div className="absolute -inset-3 rounded-lg bg-background-green-accent/20 opacity-40 transition-opacity duration-300 group-hover:opacity-100 -z-10" />
+        {/* <div className="absolute -inset-3 rounded-lg bg-background-green-accent/20 opacity-40 transition-opacity duration-300 group-hover:opacity-100 -z-10" /> */}
 
         <div className="relative aspect-video w-full">
           <div className="absolute inset-0 flex items-center justify-center">

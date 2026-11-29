@@ -49,3 +49,6 @@ next-env.d.ts
 /*/studio/dist
 studio/dist/*
 studio/blog_stats.js
+
+# Caddy
+Caddyfile

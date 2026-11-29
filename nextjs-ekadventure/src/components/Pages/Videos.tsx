@@ -27,7 +27,7 @@ const Videos: React.FC<VideosProps> = ({ ytPlaylist, page }) => {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 lg:px-20 my-c-60">
+      <div className="my-c-60">
         <YouTubeVideos ytPlaylist={ytPlaylist} showLoadMore={true} />
       </div>
     </div>

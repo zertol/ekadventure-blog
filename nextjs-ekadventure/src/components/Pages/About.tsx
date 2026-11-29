@@ -29,7 +29,7 @@ const About: React.FC<AboutProps> = ({ page, latestPosts }) => {
   const accordionItems: AccordionItem[] = tAbout.raw("accordionItems") as AccordionItem[];
 
   return (
-    <div className="px-c-25 lg:px-[60px]">
+    <div className="w-full">
       <section className="mt-28 mb-c-90">
         <div className="flex flex-col lg:flex-row gap-8 items-center">
           <AboutBrief />

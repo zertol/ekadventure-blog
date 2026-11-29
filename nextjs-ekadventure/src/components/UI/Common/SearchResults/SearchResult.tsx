@@ -29,14 +29,14 @@ const SearchResult: React.FC<{
 
   return (
     <div className="flex justify-start p-3 gap-4">
-      <div className="flex items-center">
+      <div className="shrink-0 flex items-center">
         {result.featuredMedia?.url && (
           <Image
             src={result.featuredMedia?.url}
             alt={result.featuredMedia?.alt || ""}
             width={100}
             height={100}
-            className="w-20 h-full object-cover rounded"
+            className="w-15 h-full object-cover rounded"
           />
         )}
       </div>
