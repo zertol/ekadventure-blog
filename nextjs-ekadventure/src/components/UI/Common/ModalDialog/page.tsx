@@ -4,7 +4,7 @@ import CloseButton from "../CloseButton/page";
 
 const ModalDialog: React.FC<{
   isSmall?: boolean;
-  isOpen: Boolean;
+  isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
   className?: string;

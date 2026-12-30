@@ -3,17 +3,22 @@ import SearchResult from "./SearchResult";
 import { SearchResultType } from "@/types/search-result-type";
 import { useTranslations } from "next-intl";
 
-export const SearchResults: React.FC<{
+type SearchResultsProps = {
   results: SearchResultType[];
   loading: boolean;
   query: string;
   isInContainer?: boolean;
   outsideLocale?: boolean;
-}> = ({ results, loading, query, isInContainer, outsideLocale }) => {
-  const noResults = outsideLocale
-    ? "No results found!"
-    : useTranslations("UI")("searchResultNoResultsFound");
+};
 
+const SearchResultsContent: React.FC<SearchResultsProps & { noResults: string }> = ({
+  results,
+  loading,
+  query,
+  isInContainer,
+  outsideLocale,
+  noResults,
+}) => {
   return (
     <div
       className={`${!isInContainer ? "absolute left-0 top-full" : ""} mt-1 animate-search-results-open motion-reduce:animate-none
@@ -38,4 +43,17 @@ export const SearchResults: React.FC<{
         ))}
     </div>
   );
+};
+
+const LocalizedSearchResults: React.FC<SearchResultsProps> = (props) => {
+  const tUI = useTranslations("UI");
+  return <SearchResultsContent {...props} noResults={tUI("searchResultNoResultsFound")} />;
+};
+
+export const SearchResults: React.FC<SearchResultsProps> = (props) => {
+  if (props.outsideLocale) {
+    return <SearchResultsContent {...props} noResults="No results found!" />;
+  }
+
+  return <LocalizedSearchResults {...props} />;
 };

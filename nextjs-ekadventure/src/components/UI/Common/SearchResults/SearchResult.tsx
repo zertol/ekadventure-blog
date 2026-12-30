@@ -5,19 +5,18 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import NextLink from "next/link";
 
-const SearchResult: React.FC<{
+type SearchResultProps = {
   result: SearchResultType;
   highlight: string;
   outsideLocale?: boolean;
-}> = ({ result, highlight, outsideLocale }) => {
-  const label = outsideLocale
-    ? result._type === "category"
-      ? "Category"
-      : "Post"
-    : result._type === "category"
-      ? useTranslations("UI")("searchResultCategoryHeader")
-      : useTranslations("UI")("searchResultPostHeader");
+};
 
+const SearchResultContent: React.FC<SearchResultProps & { label: string }> = ({
+  result,
+  highlight,
+  outsideLocale,
+  label,
+}) => {
   const titleHtml = highlight
     ? highlightTerm(result.title || result.name, highlight)
     : escapeHtml(result.title);
@@ -71,6 +70,24 @@ const SearchResult: React.FC<{
       </div>
     </div>
   );
+};
+
+const LocalizedSearchResult: React.FC<SearchResultProps> = (props) => {
+  const tUI = useTranslations("UI");
+  const label = props.result._type === "category"
+    ? tUI("searchResultCategoryHeader")
+    : tUI("searchResultPostHeader");
+
+  return <SearchResultContent {...props} label={label} />;
+};
+
+const SearchResult: React.FC<SearchResultProps> = (props) => {
+  if (props.outsideLocale) {
+    const label = props.result._type === "category" ? "Category" : "Post";
+    return <SearchResultContent {...props} label={label} />;
+  }
+
+  return <LocalizedSearchResult {...props} />;
 };
 
 export default SearchResult;

@@ -58,7 +58,7 @@ export const CookieConsentProvider = ({
   }, []);
 
   const openModal = (callBackFn?: () => void) => {
-    callBackFn && callBackFn();
+    callBackFn?.();
     setIsModalOpen(true);
     setLocalCookiePreferences(cookiePreferences); // Sync local state with current preferences when opening modal
   };

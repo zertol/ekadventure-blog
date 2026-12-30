@@ -1,217 +1,166 @@
-# Ekadventure — Adventure Blog
+# Ekadventure
 
-Ekadventure is a travel/adventure blog built with Next.js (App Router), Sanity (headless CMS), and Firebase Cloud Functions. The repo contains three main parts:
+A bilingual (English and French) travel and adventure blog with a shop.
 
-- `nextjs-ekadventure/` — the Next.js frontend
-- `studio/` — Sanity Studio (content authoring)
-- `firebase/` — Cloud Functions and server-side integrations
+| Folder | What it is | Owns | Hosted on |
+| --- | --- | --- | --- |
+| [`nextjs-ekadventure/`](nextjs-ekadventure/) | Next.js App Router frontend (TypeScript, Tailwind CSS, next-intl) | UX display | Netlify |
+| [`studio/`](studio/) | Sanity Studio | Content management | Sanity |
+| [`firebase/functions/`](firebase/functions/) | HTTP Cloud Functions (TypeScript) | Backend data, events, and operations | Firebase / Google Cloud |
 
-This README explains what each piece does and how to run the project locally after you fork it.
+## How it fits together
 
----
+The frontend does not query Sanity directly for content. It calls the Firebase
+functions, which read and write Sanity and Firestore and talk to Stripe, Resend,
+YouTube, and Cloudflare R2. Images load from their CDNs.
 
-## Table of contents
+```text
+Visitor -> Next.js -> Firebase functions -> Sanity, Firestore, Stripe, Resend, YouTube, R2
+Author  -> Sanity Studio -> Sanity
+                         -> Firebase functions (reply to a comment)
+```
 
-- About
-- Key features
-- Repo layout
-- Prerequisites
-- Quickstart (run locally)
-  - Frontend (Next.js)
-  - Sanity Studio
-  - Firebase functions (emulator)
-- Environment variables
-  - Frontend
-  - Studio
-  - Firebase functions
-- How the pieces interact
-- Building & deployment
-- Troubleshooting
-- Contributing
-- License
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full map and data flow.
 
----
+> [!WARNING]
+> Function URLs are written in the code and point to the deployed functions, and
+> Studio uses the `production` dataset. Comments, emails, checkouts, and content
+> edits made while running locally can affect real data.
 
-## About
+## Repository layout
 
-Ekadventure showcases travel posts, photo galleries, and a nested comments UI. Content is authored in Sanity Studio and delivered by the Next.js frontend. Private operations that require credentials (creating comments, sending emails) are handled by server-side Firebase Cloud Functions.
-
-## Key features
-
-- Next.js frontend with TypeScript and Tailwind
-- Sanity Studio for content authoring with custom schema and actions
-- Image carousel and lightbox (react-slick + lightgallery / yet-another-react-lightbox)
-- Nested comments UI (client) with server endpoint integration
-- Firebase Cloud Functions for server-side operations: comments, contact email (Resend), content helpers
-
-## Repo layout
-
-- `nextjs-ekadventure/` — Next.js frontend
-  - `app/` — app routes & UI components
-  - `src/` — components, hooks, sanity fetchers
-  - `public/` — static assets & fonts
-  - `package.json` — scripts & dependencies for frontend
-
-- `studio/` — Sanity Studio
-  - `schemaTypes/` — schema definitions (posts, authors, comments, categories)
-  - `actions/` — Studio document actions (e.g. reply as author)
-  - `migrations/` — import utilities (WordPress import helpers)
-  - `package.json` — studio scripts & dependencies
-
-- `firebase/` — Firebase project wrapper
-  - `functions/` — Cloud Functions (TypeScript)
-    - `src/controllers/` — controllers for posts, pages, comments, contact, about
-    - `src/utils/` — Sanity helpers and utilities
-    - `package.json` — functions scripts (build, serve, deploy)
-  - `firebase.json`, `.firebaserc` — Firebase configuration
-
----
+```text
+nextjs-ekadventure/src/
+  app/[locale]/        localized pages and API routes
+  api/controllers/     calls to the Firebase functions
+  components/          UI components
+  i18n/                locales, localized paths, and messages
+  domain/ store/ types/ utils/
+studio/
+  schemaTypes/         content types
+  actions/             document actions
+  migrations/          retired WordPress import (not in use)
+firebase/functions/src/
+  controllers/         HTTP endpoints, exported from index.ts
+  services/            business logic
+  cms/                 Sanity (GROQ) and Firestore repositories
+  core/                authorization and response handling
+docs/                  architecture, roadmap, decisions
+.github/               Copilot instructions, skills, and agents
+```
 
 ## Prerequisites
 
-- Node.js 18+ (functions target Node 22)
-- npm (or yarn / pnpm)
-- (Optional) Firebase CLI (`firebase-tools`) to run emulator or deploy functions
-- Sanity account / project access for working with production content
+- Node.js 22.12 or later (the functions target Node 22) and npm
+- Firebase CLI, for the functions emulator, secrets, and deployment
+- Access to the Sanity project, to run or deploy Studio
+- GitHub CLI (`gh`), for the `openpr` skill
 
----
+## Getting started
 
-## Quickstart — run locally
-
-Clone the repository and run the parts you need. You can run all three (frontend, studio, functions) in parallel in separate terminals.
+Each package installs and runs on its own. There is no root `package.json`.
 
 ```bash
-git clone https://github.com/<your-username>/ekadventure-blog.git
+git clone https://github.com/zertol/ekadventure-blog.git
 cd ekadventure-blog
 ```
 
-### Frontend (Next.js)
+| Package | Run from | Install and start | URL |
+| --- | --- | --- | --- |
+| Frontend | `nextjs-ekadventure` | `npm install`, `npm run dev` | `http://localhost:3000` |
+| Studio | `studio` | `npm install`, `npm run dev` | `http://localhost:3333` |
+| Functions emulator | `firebase/functions` | `npm install`, `npm run serve` | printed by the emulator |
 
-```bash
-cd nextjs-ekadventure
-npm install
-npm run dev
-```
-
-App is usually available at `http://localhost:3000`.
-
-### Sanity Studio (optional - content editing)
-
-```bash
-cd studio
-npm install
-npm run dev
-```
-
-Studio is usually available at `http://localhost:3333`.
-
-### Firebase Cloud Functions (emulator)
-
-From `firebase/functions`:
-
-```bash
-cd firebase/functions
-npm install
-# Build and start the functions emulator
-npm run serve
-# Or build in watch mode and run emulator
-npm run serve:watch
-```
-
-The functions export endpoints (see `firebase/functions/src/index.ts`) such as:
-
-- `addComment` — creates a comment in Sanity via HTTP mutation
-- `sendContactMail` — sends contact form emails via Resend
-- `fetchPostDetails`, `fetchAllPosts`, etc. — read endpoints/helpers
-
----
+The emulator is optional. The frontend has no setting that points it to the
+emulator. `npm run serve:watch` joins two commands with `&`, which does not run
+them in parallel on Windows.
 
 ## Environment variables
 
-Create `.env` files in the appropriate subfolders. Do not wrap values in quotes.
+Never commit values.
 
-### Studio (`studio/.env`)
+| Name | Used by |
+| --- | --- |
+| `X_API_KEY` | Frontend server code and functions |
+| `SANITY_PROJECT_ID` | Functions |
+| `SANITY_TOKEN` | Functions (comment creation) |
+| `RESEND_API_KEY` | Functions (email) |
+| `STRIPE_SECRET_KEY` | Functions (shop) |
+| `YOUTUBE_API_KEY` | Functions (videos) |
+| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Functions (product downloads) |
 
-```
-SANITY_API_TOKEN=sk<your_token_here>
-```
+- **Frontend:** set `X_API_KEY` in `nextjs-ekadventure/.env.local`, and in the
+  Netlify site settings for production.
+- **Functions:** deployed functions read Firebase secrets. Set each one with
+  `firebase functions:secrets:set NAME` and enter the value when prompted. For
+  the emulator, use an untracked `firebase/functions/.secret.local`.
+- **Studio:** the Studio app needs none. Its project ID and dataset are set in
+  `sanity.config.ts` and `sanity.cli.ts`.
 
-### Firebase functions (emulator / deployment)
+## Checks
 
-The functions use secrets such as:
+| Package | Lint | Typecheck | Build |
+| --- | --- | --- | --- |
+| `nextjs-ekadventure` | `npm run lint` | `npx --no-install tsc --noEmit --incremental false` | `npm run build` |
+| `studio` | none | same command | `npm run build` |
+| `firebase/functions` | `npm run lint` | same command | `npm run build` |
 
-- `SANITY_TOKEN` — Sanity token with create/publish scopes
-- `RESEND_API_KEY` — API key for Resend (used by `sendContactMail`)
-- (Optional) `GOOGLE_APPLICATION_CREDENTIALS` / service account JSON for certain deployments
+Lint and build must pass before work is done. Lint currently passes with
+warnings in the frontend and functions. There are **no automated tests** and no
+CI workflow in this repository.
 
-Set secrets for the emulator via Firebase CLI or export env vars locally. Example:
+## Deployment
 
-```bash
-firebase functions:secrets:set RESEND_API_KEY --data "<your_key>"
-firebase functions:secrets:set SANITY_TOKEN --data "sk<your_token>"
-```
+| Package | How |
+| --- | --- |
+| Frontend | Netlify, configured by [netlify.toml](nextjs-ekadventure/netlify.toml) |
+| Studio | `npm run deploy` in `studio` |
+| Functions | `npm run deploy` in `firebase/functions`; lint and build run first |
 
-Or export env vars locally before running the emulator.
+Firestore and Storage security rules are not tracked in this repository.
 
----
+## Content model
 
-## How the pieces interact
+Studio registers posts, pages, authors, categories, tags, comments, hero
+sections, buttons, galleries, external images, embeds, rich text, and Google ad
+slots in [schemaTypes/index.ts](studio/schemaTypes/index.ts). After a schema
+change, regenerate types from `studio` with `npx sanity schema extract` then
+`npx sanity typegen generate`. Never edit generated files by hand.
 
-- Content authors create posts and manage content in **Sanity Studio**. The schema and custom Studio actions live in `studio/`.
-- The **Next.js frontend** queries Sanity and renders posts, galleries, and comments on public pages.
-- **Firebase Cloud Functions** host server-only logic: creating comments (using a SANITY token), sending contact emails (using Resend), and exposing helper read endpoints.
+## Working with Copilot
 
-This split keeps private credentials out of the frontend while allowing a fast static/public site.
+Start with [AGENTS.md](AGENTS.md). Each package also has its own `AGENTS.md`,
+and [.github/instructions](.github/instructions/) holds rules for API routes,
+Firebase rules, and Sanity schemas.
 
----
+| Skill | Use it for |
+| --- | --- |
+| [`crosschange`](.github/skills/crosschange/SKILL.md) | A change across Sanity, Firebase, and Next.js |
+| [`contentmodel`](.github/skills/contentmodel/SKILL.md) | Adding or changing a content type |
+| [`rulesupdate`](.github/skills/rulesupdate/SKILL.md) | Changing security rules with emulator tests |
+| [`openpr`](.github/skills/openpr/SKILL.md) | Opening a pull request between branches you name |
+| [`shipper`](.github/skills/shipper/SKILL.md) | Handling review comments on an open pull request |
 
-## Building & deployment
+| Agent | Role |
+| --- | --- |
+| [`planner`](.github/agents/planner.agent.md) | Plans a cross-system change without editing |
+| [`reviewer`](.github/agents/reviewer.agent.md) | Reviews a diff without editing |
+| [`rules`](.github/agents/rules.agent.md) | Works only on security rules and their tests |
 
-### Frontend
+## Pull requests
 
-```bash
-cd nextjs-ekadventure
-npm install
-npm run build
-npm run start
-```
+1. Commit your work on a branch.
+2. Run `/openpr base=master head=<branch>`. It runs the available lint,
+   typecheck, test, and build checks, then starts the production frontend for a
+   browser smoke test of `/` and `/fr` before asking to create the PR.
+3. After review comments arrive, run `/shipper`. It never merges.
 
-Deploy to Vercel for the easiest hosting; remember to set environment variables in Vercel settings.
+## Project documents
 
-### Studio
-
-```bash
-cd studio
-npm install
-npm run build
-# deploy or host the Studio as needed
-```
-
-### Firebase functions
-
-```bash
-cd firebase/functions
-npm install
-npm run build
-firebase deploy --only functions
-```
-
----
-
-## Troubleshooting
-
-- If environment variables are undefined: ensure `.env` is in the correct folder (studio vs frontend vs functions) and contains `KEY=value` (no quotes). Restart dev servers after changes.
-- If Sanity write operations fail: verify your token scopes and that your Sanity-related environment variables are set correctly.
-- Firebase emulator: install Firebase CLI (`npm i -g firebase-tools`) and ensure `firebase.json` is present.
-
----
-
-## Contributing
-
-- Fork and create a PR. Keep changes scoped and add notes to this README if you add new environment variables or services.
-
----
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md): known risks and next steps
+- [Decisions](docs/DECISIONS.md)
 
 ## License
 
-This repository is licensed under the MIT License — see the [LICENSE](./LICENSE) file.
+MIT. See [LICENSE](LICENSE).
