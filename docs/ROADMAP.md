@@ -50,7 +50,16 @@ configuration. Priorities and owners are TODO for the user.
   absent. Review the remaining Next.js lint warnings individually.
 - The Studio TypeScript check passes with the retired WordPress `migrations`
   folder excluded from its compiler scope.
-- The shipper skill has not been run against a real PR. Its test step has no
-  package test script to run yet.
-- Reconcile the [root README](../README.md) with the observed HTTP-based data
-  flow; it currently says the frontend queries Sanity.
+- The `openpr` and shipper skills have not been run against a real PR. Shipper's
+  test step has no package test script to run yet.
+- Install the GitHub CLI or confirm it is available to the agent: `gh` was not
+  found on the shell's PATH, and `openpr` uses `gh pr create`.
+- TODO: decide where checks run before a PR opens. `openpr` runs none, and no CI
+  workflow is tracked.
+- Review the public `Cache-Control` header set by the
+  [function response handler](../firebase/functions/src/core/handler/create-api-handler.ts):
+  it also applies to error responses and write operations.
+- Review the function URL and author contact details hardcoded in the
+  [Studio reply action](../studio/actions/commentReplyAction.ts).
+- The `serve:watch` script uses `&`, which does not run commands in parallel on
+  Windows.

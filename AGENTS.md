@@ -19,8 +19,10 @@ Run commands in the relevant package directory:
 | `firebase/functions` | `npm install` | `npm run serve` | `npm run lint`, `npm run build` |
 
 No package defines a test script; Studio has no lint script. No package defines
-a separate typecheck script. Report unavailable checks rather than inventing a
-passing result. See component guidance for scoped commands and caveats.
+a separate typecheck script; in each directory run
+`npx --no-install tsc --noEmit --incremental false`. Report unavailable checks
+rather than inventing a passing result. See component guidance for scoped
+commands and caveats.
 
 ## Boundaries
 
@@ -36,7 +38,8 @@ passing result. See component guidance for scoped commands and caveats.
 - Run available relevant tests, lint, typechecks, and builds before reporting completion; reason: validate changes.
 - Report missing or failing checks explicitly; reason: unavailable checks are not passes.
 - Update `docs/ROADMAP.md` and `docs/DECISIONS.md` after each task; reason: keep project context current.
-- Put detailed procedures in skills later, not in this file; reason: keep guidance concise.
+- Put detailed procedures in `.github/skills/`, not in this file; reason: keep guidance concise.
+- Open PRs with `openpr` and handle reviews with `shipper`; reason: opening and reviewing are separate steps.
 
 ## Definition of done
 

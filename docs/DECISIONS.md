@@ -16,7 +16,8 @@ have not been independently verified.
 ## Safety and workflow
 
 - Keep cross-system, content-model, and rules-update procedures in skills; reason: workflows belong outside concise repository guidance.
-- The shipper skill stops after 3 review rounds and never merges; reason: the user keeps control of the merge.
+- The shipper skill works only on an existing PR, stops after 3 review rounds, and never creates or merges one; reason: the user keeps control of opening and merging.
+- Use `openpr` to open pull requests and `shipper` to handle their reviews; reason: opening a PR is a separate, explicit step.
 - Provide focused reviewer, planner, and rules agents; reason: the user requested distinct review, planning, and rules roles.
 - Use Google's documented `arguments` queue shape for the analytics fallback; reason: it matches the documented tag snippet.
 - Render the translated modal close button separately; reason: its hook stays unconditional without translating the icon button.

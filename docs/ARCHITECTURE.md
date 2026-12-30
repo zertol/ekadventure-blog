@@ -45,6 +45,30 @@ flowchart LR
    types are used by migration helpers and do not currently match the checked-in
    schema definitions; see the [roadmap](ROADMAP.md).
 
+## Localization, caching, and authorization
+
+- The frontend serves `en` (default, no URL prefix) and `fr`, with localized
+  paths in [routing](../nextjs-ekadventure/src/i18n/routing.ts).
+  [The proxy](../nextjs-ekadventure/src/proxy.ts) redirects according to the
+  language stored in the user-settings cookie.
+- The shared request helper caches responses for 24 hours by default. The
+  [revalidate route](<../nextjs-ekadventure/src/app/[locale]/api/revalidate/route.ts>)
+  refreshes the root layout and page.
+- The [function response handler](../firebase/functions/src/core/handler/create-api-handler.ts)
+  sets a public one-hour `Cache-Control` header before the handler runs.
+- [Function authorization](../firebase/functions/src/core/middleware/auth-middleware.ts)
+  accepts an API key, an allowlisted origin, or the presence of a
+  Stripe-signature header. The Studio reply action sends no API key.
+- Function URLs are written directly in the frontend controllers, API routes,
+  and the Studio reply action.
+
+## Development workflow
+
+Guidance lives in `AGENTS.md` files and `.github/instructions/`; procedures in
+`.github/skills/`; focused roles in `.github/agents/`. `openpr` opens pull
+requests and `shipper` handles their review comments. No CI workflow or
+automated tests are tracked.
+
 ## Environments
 
 The user identifies production as authoritative: Next.js is deployed on Netlify,
