@@ -149,8 +149,10 @@ Firebase rules, and Sanity schemas.
 
 ## Pull requests
 
-1. Commit your work on a branch and run the checks above.
-2. Run `/openpr base=master head=<branch>`. It does not run the checks.
+1. Commit your work on a branch.
+2. Run `/openpr base=master head=<branch>`. It runs the available lint,
+   typecheck, test, and build checks, then starts the production frontend for a
+   browser smoke test of `/` and `/fr` before asking to create the PR.
 3. After review comments arrive, run `/shipper`. It never merges.
 
 ## Project documents

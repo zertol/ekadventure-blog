@@ -50,12 +50,12 @@ configuration. Priorities and owners are TODO for the user.
   absent. Review the remaining Next.js lint warnings individually.
 - The Studio TypeScript check passes with the retired WordPress `migrations`
   folder excluded from its compiler scope.
-- The `openpr` and shipper skills have not been run against a real PR. Shipper's
-  test step has no package test script to run yet.
-- Install the GitHub CLI or confirm it is available to the agent: `gh` was not
-  found on the shell's PATH, and `openpr` uses `gh pr create`.
-- TODO: decide where checks run before a PR opens. `openpr` runs none, and no CI
-  workflow is tracked.
+- `openpr` now runs available package checks and requires a read-only browser
+  smoke test of the built frontend at `/` and `/fr` before PR creation. No
+  package currently defines an automated test script; Studio has no lint
+  script.
+- No CI workflow is tracked; PR checks currently come from configured GitHub
+  integrations.
 - Review the public `Cache-Control` header set by the
   [function response handler](../firebase/functions/src/core/handler/create-api-handler.ts):
   it also applies to error responses and write operations.
