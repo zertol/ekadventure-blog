@@ -1,21 +1,29 @@
 import { useTranslations } from "next-intl";
 
+const ModalCloseButton: React.FC<{
+  handleClose: () => void;
+  className?: string;
+}> = ({ handleClose, className }) => {
+  const tUI = useTranslations("UI");
+
+  return (
+    <button
+      onClick={handleClose}
+      className={`primary-button px-6 py-2 ${className}`}
+      aria-label="Close"
+    >
+      {tUI("closeButtonText")}
+    </button>
+  );
+};
+
 const CloseButton: React.FC<{
   handleClose: () => void;
   className?: string;
   isModalCloseButton?: boolean;
 }> = ({ handleClose, className, isModalCloseButton }) => {
   if (isModalCloseButton) {
-    const tUI = useTranslations("UI");
-    return (
-      <button
-        onClick={handleClose}
-        className={`primary-button px-6 py-2 ${className}`}
-        aria-label="Close"
-      >
-        {tUI("closeButtonText")}
-      </button>
-    );
+    return <ModalCloseButton handleClose={handleClose} className={className} />;
   }
 
   return (

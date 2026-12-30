@@ -14,6 +14,7 @@ export default function AnalyticsTracker() {
       window.dataLayer = window.dataLayer || [];
       if (typeof window.gtag !== "function") {
         window.gtag = function () {
+          // eslint-disable-next-line prefer-rest-params
           window.dataLayer.push(arguments);
         };
       }

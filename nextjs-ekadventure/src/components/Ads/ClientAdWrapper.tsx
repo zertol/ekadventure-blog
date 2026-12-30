@@ -27,7 +27,7 @@ export function ClientAdWrapper({
     const content = contentRef.current;
     if (!content) return;
     const resizeObserver = new ResizeObserver((entries) => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         const height = entry.contentRect.height;
         if (height > 0) {
           setHasContent({ isVisible: true, height: height });

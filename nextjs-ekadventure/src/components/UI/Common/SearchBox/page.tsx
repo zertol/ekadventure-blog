@@ -1,13 +1,14 @@
 import { useSearch } from "@/utils/hooks/use-search";
 import { SearchResults } from "../SearchResults/page";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import ModalDialog from "../ModalDialog/page";
 
 const SearchBox: React.FC<{ isInContainer?: boolean }> = ({
   isInContainer,
 }) => {
-  const { query, setQuery, results, loading } = useSearch();
+  const locale = useLocale();
+  const { query, setQuery, results, loading } = useSearch(locale);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const tUI = useTranslations("UI");

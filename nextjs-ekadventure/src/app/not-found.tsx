@@ -9,7 +9,7 @@ import ModalDialog from "@/components/UI/Common/ModalDialog/page";
 import { HikerImage } from "@/components/UI/Common/Hiker/HikerImage";
 
 export default function NotFound() {
-  const { query, setQuery, results, loading } = useSearch(true);
+  const { query, setQuery, results, loading } = useSearch("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const searchRef = useRef<HTMLInputElement>(null);
